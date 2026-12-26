@@ -1,0 +1,28 @@
+name: LearnTurkish
+options:
+  bundleIdPrefix: com.mohamed
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  LearnTurkish:
+    type: application
+    platform: iOS
+    sources:
+      - path: LearnTurkish
+        excludes:
+          - "icon-180.png"
+          - "icon-192.png"
+          - "icon-512.png"
+    info:
+      path: LearnTurkish/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mohamed.learnturkish
+        PRODUCT_NAME: LearnTurkish
+        MARKETING_VERSION: "1.5"
+        CURRENT_PROJECT_VERSION: "6"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "5.0"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
