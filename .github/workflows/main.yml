@@ -1,0 +1,52 @@
+name: Build unsigned IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Restore app icon and web app
+        run: |
+          python3 - <<'PYEOF'
+          import base64, glob
+          icon=''.join(open(f).read() for f in sorted(glob.glob('parts/icon-*.b64')))
+          open('LearnTurkish/Assets.xcassets/AppIcon.appiconset/icon-1024.png','wb').write(base64.b64decode(icon))
+          index=''.join(open(f).read() for f in sorted(glob.glob('parts/index-*.b64')))
+          open('LearnTurkish/index.html','wb').write(base64.b64decode(index))
+          PYEOF
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: Build app (unsigned)
+        run: |
+          xcodebuild -project LearnTurkish.xcodeproj \
+            -scheme LearnTurkish \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/LearnTurkish.app Payload/
+          zip -r Learn-Turkish-unsigned.ipa Payload
+          ls -lh Learn-Turkish-unsigned.ipa
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Learn-Turkish-unsigned-ipa
+          path: Learn-Turkish-unsigned.ipa
+      - name: Publish IPA as release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ipa-latest --yes --cleanup-tag || true
+          gh release create ipa-latest Learn-Turkish-unsigned.ipa             --title "Learn Turkish IPA"             --notes "Unsigned IPA. Sign with AltStore or Sideloadly using your Apple ID."
